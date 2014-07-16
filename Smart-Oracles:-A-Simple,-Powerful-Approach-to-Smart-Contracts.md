@@ -29,9 +29,9 @@ The three key steps in developing and utilizing a smart contract are:
 
 1. Translating the terms of the contract into code. Since digital systems are deterministic, all possible outcomes of a contract, including penalties for breach of contract and referral to a (non-deterministic) arbitrator, are specified explicitly.
 
-2. Agreeing on the precise code that will be run. In practice, parties would usually build their contract from widely used configurable contract [modules](#modules). Once the contract is agreed upon, it is very important to ensure that the same code actually ends up being executed. See sections [Deterministic Compilation](#deterministic-compilation) and [Unique Secret and Key Pair](#heading=h.y79t0bepiqwm).
+2. Agreeing on the precise code that will be run. In practice, parties would usually build their contract from widely used configurable contract [modules](#modules). Once the contract is agreed upon, it is very important to ensure that the same code actually ends up being executed. See sections [Deterministic Compilation](#deterministic-compilation) and [Unique Secret and Key Pair](#unique-secret-and-key-pair).
 
-3. Executing the code in a trustworthy manner. The code must be run by an impartial third party or by a group of independent entities that are highly unlikely to collude. Smart contracts can also be used without ever actually executing the code; see the section on [Offline Contracts](#heading=h.uopc1sejxneh) for more details on this use case.
+3. Executing the code in a trustworthy manner. The code must be run by an impartial third party or by a group of independent entities that are highly unlikely to collude. Smart contracts can also be used without ever actually executing the code; see the section on [Offline Contracts](#offline-contracts) for more details on this use case.
 
 Ultimately the benefits of using smart contracts instead of traditional contracts come from the increased speed, efficiency, and trust that the contract will be executed exactly as agreed.
 
@@ -87,7 +87,7 @@ Most proposals for smart contracts, even those that are internal to consensus ne
 
 Smart oracle implementations could take many different forms. In the following sections we outline some of the elements we see as essential for most, if not all, smart oracles. Namely, the key components are: securely identifying code, sandboxing code, oracle APIs, contract hosting and billing models, and contract clients.
 
-We should note that the following sections dive into the more technical details of smart oracles. Readers who are more interested in the big picture and less interested in those details may want to skip to the last three sections: [Offline Contracts](#heading=h.uopc1sejxneh), [Financial Applications and Beyond](#heading=h.tm07u8zxtgx) and the [Conclusion](#heading=h.2avdpw2wkxzf).
+We should note that the following sections dive into the more technical details of smart oracles. Readers who are more interested in the big picture and less interested in those details may want to skip to the last three sections: [Offline Contracts](#offline-contracts), [Financial Applications and Beyond](#financial-applications-and-beyond) and the [Conclusion](#conclusion).
 
 # Securely Identifying Code
 
@@ -263,7 +263,7 @@ If stronger confidentiality guarantees are required, the parties have several op
 
 Another option is to use cryptographic techniques such as homomorphic encryption and zero-knowledge proofs to hide the actual data that the contract hosts are operating on from them.
 
-Finally, in many cases, parties may choose to use offline contracts, which means they do not have to reveal any information to any contract host unless a dispute arises. See section [Offline Contracts](#heading=h.uopc1sejxneh).
+Finally, in many cases, parties may choose to use offline contracts, which means they do not have to reveal any information to any contract host unless a dispute arises. See section [Offline Contracts](#offline-contracts).
 
 # Contract Clients
 
