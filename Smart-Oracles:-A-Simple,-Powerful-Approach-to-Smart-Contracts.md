@@ -2,7 +2,9 @@ _Stefan Thomas <stefan@ripple.com>, Evan Schwartz <evan@ripple.com>_
 
 ***
 
-> [O]ur institutions still take for granted that we live in a world of paper. We formalize our relationships with written contracts, written laws, and forms designed for paper [...] Smart contracts reduce mental and computational transaction costs imposed by either principals, third parties, or their tools. The contractual phases of search, negotiation, commitment, performance, and adjudication constitute the realm of smart contracts. - Nick Szabo, [Formalizing and Securing Relationships on Public Networks (1997)](http://szabo.best.vwh.net/formalize.html)
+> [O]ur institutions still take for granted that we live in a world of paper. We formalize our relationships with written contracts, written laws, and forms designed for paper [...] Smart contracts reduce mental and computational transaction costs imposed by either principals, third parties, or their tools. The contractual phases of search, negotiation, commitment, performance, and adjudication constitute the realm of smart contracts. 
+
+> \- Nick Szabo, [Formalizing and Securing Relationships on Public Networks (1997)](http://szabo.best.vwh.net/formalize.html)
 
 ***
 
