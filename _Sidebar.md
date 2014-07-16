@@ -1,5 +1,4 @@
 - [**Overview**](#overview)
-- [**Table of Contents**](#table-of-contents)
 - [**Definitions**](#definitions)
     - [Smart Contract](#smart-contract)
     - [Oracle](#oracle)
