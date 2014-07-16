@@ -1,1 +1,0 @@
-White paper will go here.
