@@ -12,9 +12,6 @@ Smart oracles provide a simple, flexible way to implement "smart contracts", whi
 
 In this paper, we begin with some definitions and background on the concept of smart contracts. From there, we move into our proposal for smart oracles and describe some of the technical implementation details and the security threat model for the system. In the final sections, we describe some of the financial and non-financial applications and the greater potential for this approach to smart contracts as a whole.
 
-# Table of Contents
-
-
 # Definitions
 
 ## Smart Contract
