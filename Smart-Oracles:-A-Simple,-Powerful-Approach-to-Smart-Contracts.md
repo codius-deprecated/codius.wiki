@@ -1,4 +1,4 @@
-_Stefan Thomas <stefan@ripple.com>, Evan Schwartz <evan@ripple.com>_
+_Stefan Thomas, Evan Schwartz — info@codius.org_
 
 ***
 
@@ -354,4 +354,3 @@ The contributions from the community are too numerous to list, but we would like
 * [Google](http://www.google.com/) and the [Native Client](http://www.gonacl.com/) team for their feedback and continued support.
 
 * James Hazard of [CommonAccord](http://www.commonaccord.org/) for his feedback on the white paper.
-
