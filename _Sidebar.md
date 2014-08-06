@@ -1,4 +1,4 @@
-- [**A (Hopefully) Simple Overview**](A-Hopefully-Simple-Overview)
+- [**A (Hopefully) Simple Overview**](A-(Hopefully)-Simple-Overview)
 - [**API Security Layers**](API-Security-Layers)
 - [**White paper**](Smart-Oracles:-A-Simple,-Powerful-Approach-to-Smart-Contracts)
     - [**Overview**](Smart-Oracles:-A-Simple,-Powerful-Approach-to-Smart-Contracts#overview)
