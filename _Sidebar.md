@@ -1,7 +1,7 @@
 - [**A (Hopefully) Simple Overview**](A-(Hopefully)-Simple-Overview)
 - [**API Security Layers**](API-Security-Layers)
 - [**White paper**](https://github.com/codius/codius/wiki/Smart-Oracles:-A-Simple,-Powerful-Approach-to-Smart-Contracts)
-    - [**Overview**](Smart-Oracles-A-Simple,-Powerful-Approach-to-Smart-Contracts#overview)
+    - [**Overview**](Smart-Oracles:-A-Simple,-Powerful-Approach-to-Smart-Contracts#overview)
     - [**Definitions**](Smart-Oracles-A-Simple,-Powerful-Approach-to-Smart-Contracts#definitions)
     - [**From Oracles to Smart Oracles**](Smart-Oracles-A-Simple,-Powerful-Approach-to-Smart-Contracts#from-oracles-to-smart-oracles)
     - [**Implementing Smart Oracles**](Smart-Oracles-A-Simple,-Powerful-Approach-to-Smart-Contracts#implementing-smart-oracles)
