@@ -52,7 +52,7 @@ __Smart Oracles are entities that faithfully run smart contract code.__
 
 As was mentioned in the previous section, we can choose to trust a single smart oracle or we can entrust the execution of our agreement to a group of smart oracles that we merely trust not to collude.
 
-(If you are interested in more of the details of Smart Oracles, our implementation [Codius](http://codius.org), and why we think this provides the most powerful and flexible way to implement smart contracts, take a look at the [white paper](Smart-Oracles:-A-Simple,-Powerful-Approach-to-Smart-Contracts).)
+(If you are interested in more of the details of Smart Oracles, our implementation [Codius](http://codius.org), and why we think this provides the most powerful and flexible way to implement smart contracts, take a look at the [white paper](https://github.com/codius/codius/wiki/Smart-Oracles:-A-Simple,-Powerful-Approach-to-Smart-Contracts).)
 
 ## So what? Example 2: real estate
 
