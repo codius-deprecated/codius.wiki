@@ -2,6 +2,8 @@
 
 In this piece I'll try to explain Codius and "smart contracts" using two examples: purchasing goods from an online marketplace (e.g. eBay, Craigslist, Alibaba) and buying a house or renting an apartment. Smart contracts are a powerful and open-ended technology so they can be difficult to understand in the abstract. Here I hope to explain a bit of the what, how, and why you should care.
 
+TL;DR: Codius is a system that allows you to encode and automate any rules or business processes, including but not limited to automatic escrow, that work with any value network (Bitcoin, Ripple, PayPal, etc) or web service (Google, Amazon, UPS, etc).
+
 ## Example 1: Buying goods from an online marketplace
 
 ### The problem: fraud
