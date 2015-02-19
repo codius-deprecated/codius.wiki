@@ -26,7 +26,7 @@ Features are discrete chunks of functionality in Codius. Using the above bitcoin
 Features and Bugs have the following states in Tracker:
 
 - Unstarted - The story is not under active development
-- Started - The story is under active development. It is associated with a specific branch in the github repository. Multiple stories can be associated with a specific branch. Branches should be linked to in the description of a story.
+- Started - The story is under active development. It is associated with a specific pull request in the github repository. Multiple stories can be associated with a specific pull request. Pull requests should be linked to in the description of a story.
 - Finished - The story is completed, though not yet ready for integration with the master branch
 - Delivered - The story has been merged into the master branch
 - Accepted - The story has made it into a release.
@@ -43,7 +43,7 @@ Stories may only be merged into the master branch on the following conditions:
 
 To assist Codius developers with this, a robot will help by automating most of this procedure. The robot removes most human sources of error and reduces defect introduction vectors to a bare minimum: the code review process. To assist the robot in reading our minds, the robot needs some useful information embedded in commit messages. A regular expression of the form ```/\\[(Fixes|Finishes|Closes):? \#[0-9]+\\]/``` is used to map specific commits to tracker story IDs. When a pull request is ready for a review, a string that matches the regular expression ```/\^+r\$/s``` is included in a comment. This notifies the bot through the normal github notification API, who then reviews a pull request to ensure that it passes the conditions to merge. If all conditions are met, the branch is merged and the pull request is closed.
 
-The robot also updates Tracker tickets according to the above workflow. This removes the burden of keeping up with repetitive administrivia from contributors while maintaining consistent quality. A QA dashboard is available at [http://build.codius.org/](http://www.google.com/url?q=http%3A%2F%2Fbuild.codius.org%2F&sa=D&sntz=1&usg=AFQjCNEcVnxLz1-UFwClbCOHB6qQd_jm9Q), which provides a map of stories to branches/pull requests, release deployment progress, build results, etc.
+The robot also updates Tracker tickets according to the above workflow. This removes the burden of keeping up with repetitive administrivia from contributors while maintaining consistent quality. A QA dashboard is available at http://build.codius.org/, which provides a map of stories to branches/pull requests, release deployment progress, build results, etc.
 
 When a github issue is created, the robot should also create a tracker story that links to the github issue.
 
