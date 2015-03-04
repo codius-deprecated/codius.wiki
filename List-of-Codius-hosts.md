@@ -6,5 +6,5 @@ Please keep in mind that this is **very** early stage for Codius. Eventually we'
 
 | Hostname  | Operated by |
 | ------------- | ------------- |
-| codiustest.net  | [Ripple Labs Inc.](https://ripplelabs.com) |
+| [codiustest.net](http://codiustest.net)  | [Ripple Labs Inc.](https://ripplelabs.com) |
 | TBD | [One Million Gateways Inc.](https://onemilliongateways.com) |
