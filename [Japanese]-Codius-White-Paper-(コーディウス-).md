@@ -280,51 +280,77 @@ Codiusはネイティブクライアントを用いている何故ならば、�
 # コントラクトnoAPI
 喩えスマートコントラクトのコードがサンドボックス化され、そして機能が制限されてもスマートオラクルは
 特定のAPIを、スマートオラクルが走らせるコントラクトに対して用いることを望むだろう。
-機能的により粒度の大きなコントロールをコントラクトに与えるために、Codiusのコントラクトの執筆者は、どのAPIに対してアクセススべきなのかを明白に定義する。
+機能的により粒度の大きなコントロールをコントラクトに与えるために、
+Codiusのコントラクトの執筆者は、どのAPIに対してアクセススべきなのかを明白に定義する。
 
+コントラクトのホストが彼らが選んだAPIを開発し、提供する事が出来るとしても、
+我々はサンドボックス内での外部のAPIを用いたコードの実行に対して全体的に議論する。
+APIは、複雑な機能を提供するためのブロックであるが、スマートオラクルはの信頼出来るコードの一部でならなければならない。
+モジュールは、一方で開発され、コントラクトに組み込まれる事が簡単に出来るが、ホストに組み込まれるものではない。
 
-コントラクトのホストが、彼らが選んだ任意のAPIを開発し、公開しようとも、サンドボックの中で、大分のAPIを実行するアプローチを取る。
-APIは複雑な機能のための建築材であるが、
-APIはスマートコントラクトのコードのベースの一部に必ず信頼出来るものとしてならなければならない。
-APIはモジュールは、簡単に開発され、特定のコントラクトに組み込まれるが、ホストには組み込まれない。
-
-下記がスマートオラクルが提供すると想定している核となるいくつかのAPIである。
-これらはコーディウスによって提供されるだろう
 Although contract hosts can develop and expose any APIs they choose, we would in general argue for an approach that emphasizes code inside the sandbox over external APIs. APIs are the building blocks for complex functionality, but they must become part of the trusted code base of the smart oracle. Modules, on the other hand, can be easily developed and included for specific contracts and are not integrated into host.
 
 Below we describe some of the core APIs we expect smart oracles to offer, and those that Codius will provide.
 
-## Unique Secret and Key Pair
+下記がスマートオラクルが提供すると想定している核となるいくつかのAPIである。
+これらはコーディウスによって提供されるだろう
+## 一意の秘密鍵の組み
+コントラクトの鍵となるプロパティの一つに暗号的なIDを持っていることがある。
+とりわけ、走っているコントラクトのインスタンスは、
+コントラクトの当事者に対して、コントラクトのホスト上で特定の同定されたコードベースを実行していることを証明しなければならない。
 
-One of the key properties of a contract is that it has a cryptographic identity. Specifically, a running instance of a contract has to be able to prove to the contracting parties that it is indeed a specific, identified code base running on a specific contract host.
+以前のセクションでは、どのようにして契約当事者がコードのハッシュに対して同意するのかを述べた。
+特定のホストにおいて走っている特定のインスタンスのハッシュと結びつけるために、ホストはユニークなコントラクトとその公開鍵のキーペアを生成するだろう。
 
-In a previous section we addressed how parties can agree on the hash of the code. To associate this hash with a given instance running on a specific host, this host will generate a unique key pair for each contract and sign the public key.
+## エントロピー(乱雑さ）
 
-## Entropy (Randomness)
+多くのコントラクトの使われ方は暗号を求めている。原始的な暗号はサンドボックス内で実装される一方で、多くの暗号的なプロトコルは
+乱雑さを生成するためのよい源、ランダムな値を求めている。
+それ故にスマートオラクルは乱雑さを手に入れるためのAPIを提供し、ホストが十分に安全だと考える暗号アプリケーションを提供できるようにするべきだ。
 
-Many contract use cases require cryptography. While cryptographic primitives can be implemented inside of the sandbox (assuming the sandbox is efficient enough), many cryptographic protocols require a good source of entropy, or random values. Therefore smart oracles should provide an API for obtaining entropy that the host deems secure enough for cryptographic applications.
+## インターネット
 
-## Internet
+古典的なオラクルの目的は情報交換の現実世界と、スマートコントラクトの状態に対しての情報を提供するためだ。
+一般的にはこれはインターネットを通じたサービスによって提供される。
+たとえHTTPサービスがはるかに面白くないものであるとしても、（OSI Layer 4, 例えばTCP/UDPのように）
+APIの可能性を制限する理由がない。
+このことは全てのアプリケーションのプロトコル、例えばHTTP,SMTPそしてbitcoin,Rippleでさえもた外部に向けて直接トランスポートレイヤーを作ってやるだけで、サンドボックス内から呼び出せすことが出来るということだ。
 
-The classic use of oracles is to interact with the real world and provide information about its state to smart contracts. Generally this means interacting with services via the Internet. Even though HTTP services are probably the most interesting by far, we see no reason to restrict API capabilities higher than the transport layer (OSI layer 4, e.g. TCP/UDP). This means that any application layer protocols, such as HTTP, SMTP, even Bitcoin or Ripple can be used from within the sandbox simply by making direct transport layer calls to the outside.
+CodiusはTCPとUDPのためのAPIを提供している。現在は、外部に向けたソケットのみが許されている。
+なぜなら我々はコントラクトが短い間だけ実行されるプログラムであるだろうと捉えているためからだ。
+しかしながら今後、リッスンとハンドリングのイベントのための機能も同様にていきょうするかもしれない。
+（コントラクトがリクエストが来るまで保留されてもよい等）
 
-Codius provides APIs for TCP and UDP. Currently, only outgoing sockets are permitted, due to the fact that we assume contracts will be short-running programs. However, in the future there may be functionality for listening and handling events as well. (Contracts may be suspended until a request arrives etc.)
 
-## Filesystem
+## ファイルシステム
+コントラクトが一層複雑になるにつれて、その複雑さを管理しなければならなくなるだろう。
+このとき個々のコントラクトをコンパイルして1津のバイナリーかソースコードのファイルとすることが可能かもしれない。
+しかしながら、コントラクトがアクセス可能な仮想的なファイルシステムを実装することは一層うなずけることだ。
+Codiusのコントラクトでは、スマートオラクルがアクセスコントロールを強制出来るように、
+コントラクトがリンクしたあらゆる静的なファイルのハッシュを含めなければならない。
 
-As contracts grow in complexity so too will the need to manage this complexity. It may be possible to compile each contract into a single binary or source code file. However, it makes more sense to implement a virtual filesystem that contracts can access. This provides a way to bundle contracts with static data. Codius contracts must include the hashes of any static files they link to so the smart oracle can enforce access controls.
+正確な実装は似ているかもしれないが、ファイルシステムのAPIでは、
+モジュールを含む機能とは少しことなっている。
+モジュールを含むことは他が書き、完全なものとなったコードとの重複をコントラクトが避けるために役立つ。
+仮想ファイルシステムを持つことに依って、コントラクトの記載社は論理的にプロジェクトを構造化することが出来る。
+更に言えば多くの普通のコードのプロジェクトやユーティリティが、
+ファイルシステムのコマンドを使って書かれ、そしてファイルシステムの構造を真似ることで、既存の問題をサンドボックスに追いやることを劇的に簡単にする。
 
-The filesystem API is slightly different than the functionality to include modules, although the exact implementation may be similar. Including modules allows contracts to avoid duplicating code that others have written and perfected. Having a virtual filesystem allows contract authors to structure their projects in logical ways. Furthermore, many normal code projects and utilities are written using filesystem commands so emulating that structure makes it significantly easier to port existing programs into the sandbox.
+我々はコントラクトがローカルのストレージの有用性を利用することを望むだろうと想定している。
+ファイルシステムに書き込み権限を与えることは賢くないように見えるが、ウェブブラウザのローカルストレージと同等のものとして有用なものであると証明されるだろう。
 
-We also anticipate that contracts will want to make use of some local storage facility. Providing filesystem write access seems unwise but an equivalent to the web browser’s local storage may prove useful.
 
-## Time
+## 時間
+正確な時間の情報に対するアクセスが出来ることはあらゆるコンピューティングを行うプラットフォームにとって有用である。
+例えば、いくつかの暗号アルゴリズムでは、例えば[時間制ワンタイムパスワード (TOTP)](http://en.wikipedia.org/wiki/Time-based_One-time_Password_Algorithm), では正確な時間への参照を必要とする。
 
-Having access to accurate time information is a useful ability for any computing platform. For example, some cryptographic algorithms, such as [time-based one-time password (TOTP)](http://en.wikipedia.org/wiki/Time-based_One-time_Password_Algorithm), require an accurate time reference.
+分散形データベースをより効率的に公平に正確にするために、高度に正確な時計は分散形のデータベースにて用いられている、例えば、[Google’s Spanner](http://static.googleusercontent.com/media/research.google.com/en/us/archive/spanner-osdi2012.pdf)である。
+Google はGPSと原子時計と作動している、何故ならこれらのデバイスは安く購入出来、
+とても正確な、とりわけ一緒に使う際により正確なタイミングのデータを提供しながら作用するためだ。
+コントラクトのホストは、呼び出すことが出来る最も正確な時計を使うことを推奨する。
 
-Highly accurate clocks are also used in distributed databases, such as [Google’s Spanner](http://static.googleusercontent.com/media/research.google.com/en/us/archive/spanner-osdi2012.pdf), in order to make these more efficient, fair and accurate. Google operates GPS and atomic clocks, because these devices are cheap to purchase and operate while providing very accurate timing data, especially when used together. We recommend that contracts hosts provide a timing API using the most accurate clock they can muster.
 
-## Additional APIs
+## 追加のAPI
 
 Although we expect the aforementioned APIs to be made available by most smart oracles, this is not an exhaustive list of possibilities. Smart oracles can define the sets of APIs they will offer or even develop custom ones.  However, as was previously mentioned, we argue that APIs should be thought of as building blocks while reusable modules should be the main mechanism for harnessing more complex functionality.
 
