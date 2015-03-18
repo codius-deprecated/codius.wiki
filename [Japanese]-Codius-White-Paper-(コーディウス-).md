@@ -6,10 +6,6 @@ Stefan Thomas, Evan Schwartz — info@codius.org
 
 > \- Nick Szabo, [Formalizing and Securing Relationships on Public Networks (1997)]より(http://szabo.best.vwh.net/formalize.html)
 
-
-> [O]ur institutions still take for granted that we live in a world of paper. We formalize our relationships with written contracts, written laws, and forms designed for paper [...]
-
-> Smart contracts reduce mental and computational transaction costs imposed by either principals, third parties, or their tools. The contractual phases of search, negotiation, commitment, performance, and adjudication constitute the realm of smart contracts. 
 ***
 
 
@@ -139,12 +135,9 @@ Bitcoinのスクリプトでは、シンプルなロジックをbitcoinのネッ
 大半のスマートコントラクトに対しての提案は、コンセンサスのネットワークの内部にあるビットコインでさえも、
 外部世界の情報を伝える外部の独立した団体に依拠している、ビットコインのコントラクトは["oracles"](https://en.bitcoin.it/wiki/Contracts#Example_4:_Using_external_state) に依拠しているが、
 
-スマートオラクルでは、この概念を先に進め、信頼出来ないコードがオラクルの手に置くコンセプトを考える。
-スマートコントラクトは信頼されている期間と、半分信頼されている期間の両方が外部世界についての情報を提供する事ができ、
-コントラクトを行っている両者が納得できるコードの実行を行う。
-
-proposals for smart contracts, even those that are internal to consensus networks like Bitcoin, depend on independent entities to inform contracts about the state of the outside world. Bitcoin contracts rely on ["oracles"](https://en.bitcoin.it/wiki/Contracts#Example_4:_Using_external_state) to attest to facts from the outside world by [introducing signatures into the network](https://github.com/orisi/wiki/wiki/Orisi-White-Paper) if and only if specific conditions are met. Smart oracles takes this concept a step further to place the untrusted code execution in the oracles’ hands. The smart oracles are trusted or semi-trusted entities that can both provide information about the outside world and execute the code to which the contracting parties agreed.
-
+スマートオラクルでは、この概念を先に進め、オラクルの手に依って信頼出来ないコードが実行される概念を考える。
+このときスマートコントラクトは外部世界についての情報を提供する事が出来る信頼されている機関か、半分信頼されている機関であり、
+そしてこのコントラクトの当事者が合意したコードの実行を行う。
 
 # スマートオラクルの実装
 スマートオラクルの実装方法は幾つかの異なる方法がある。
@@ -168,84 +161,135 @@ proposals for smart contracts, even those that are internal to consensus network
 ハッシングによって、任意の量のデータのインプットを、短く決まった長さのストリングへとする操作であり、
 実用的な使い方として、このハッシュをもちいてあらゆるテキストやデータを一意的に同定するために用いられる。
 
-とても重要というわけではないにしろ、我々は[名前空間の衝突に対しての耐久性](http://en.wikipedia.org/wiki/Collision_resistance)があるハッシュ関数を用いることを薦める
-喩え、ハッシュ関数が[second preimage resistant](http://en.wikipedia.org/wiki/Preimage_attack)な
-しかしながら誰かが同じハッシュを持つ2つの異なるコントラクトを作り出したときには、それは重体な問題を引き起こす。
-これは2つのインプットが同じアウトプットのハッシュになることように、動作可能な2つのコードを作ることが例外的に難しいだろうが、
-## Hashing
+必ずしも強く必要なわけではないが、我々は[名前空間の衝突に対しての耐久性](http://en.wikipedia.org/wiki/Collision_resistance)があるハッシュ関数を用いることを薦める
+同じアウトプットのハッシュをもつ2つのinputを見つけようとすることは、現実的に出来ることではないだろう。
+同じハッシュをもつ、動作する2つのコードを作り出すことは非常に難しいだろう、それが、喩え
+喩え、ハッシュ関数が[second preimage resistant](http://en.wikipedia.org/wiki/Preimage_attack)なものであったとしても。
 
-Cryptographically secure hashes are a convenient way to identify agreed-upon binaries or source code files. Hashing functions take arbitrary amounts of data as inputs and produce a short, fixed-length string of characters that. For practical purposes, this "hash" can be used to uniquely identify any text or data. 
+しかしながら、もし誰かが同じハッシュを持つ2つの異なるコントラクトを作り出したときには、それは重大な問題を引き起こす。
+それゆえに我々はsecond preimageかつ、名前空間の衝突に対する耐久性のある、ハッシュ関数を使用する事を薦める。
 
-Although it might not be strictly necessary, we recommend using [collision-resistant](http://en.wikipedia.org/wiki/Collision_resistance) hash functions. This means that it would be impractical to attempt to find two inputs with the same output hash. It would be exceptionally difficult to produce two pieces of working code with the same hash, even using a hash function that is only [second preimage resistant](http://en.wikipedia.org/wiki/Preimage_attack). However, it would cause serious problems if someone could create two distinct contracts with the same hash. Therefore we recommend hash functions that are second preimage and collision resistant.
 
 # モジュール
 伝統的な契約では、良く"ひな形”を共有してきたが、スマートコントラクトでもそれは何も変わらない
 あらゆるスマートオラクルのシステムは、一定の形式の再利用したコードを用いようとするだろう。
-便利であると同時にセキュリティも加えることとなる。
+それによって、便利であると同時にセキュリティも増加する。
 
 様々なコントラクトは、広く使われているモジュールの上に作られる、比較的シンプルで簡単なロジックをもつだろう。
-多くの独立した期間によって広く使われ、認証されるであろうロジックである。
+例えばBitcoinや、Rippleと接続するための基本的な機能を内包するモジュールである。
+Escrowや、担保などの更に進んだ機能を含むものもありえるだろう。
+それらのロジックは多くの独立した機関によって広く使われ、認証されるものとなるだろう。
+Codiusは様々なコントラクトによって共有され取り入れられたハッシュによって同定されたモジュールを使用する。
 
+# コードのサンドボックス化
+スマートオラクルのコンセプトの核は、ユーザーがコントラクト上のコードに対して合意する事が出来、
+そして信頼出来る第三者の機関にアップロードすることが出来、信頼する機関がコードを実行できることだ。
+スマートオラクルは、ユーザーのコードを信頼する事はできず、そのコードは悪意のあるコードかもしれないが、
+スマートオラクルは、安全にユーザーのコードを実行できなければならない。
+オラクルは、自らのシステムを守り、実行している外部の他のコントラクトとの整合性を守らなければならない。
 
+下記の4つがもっとも一般的な、信頼出来ないコードに対してサンドボックス化をするか、もしくは機能を制限するための方法となる。
+異なるスマートオラクルのシステムは異なるオプションのセットを選ぶかもしれないが、
+セキュリティの増加のために一緒のレイヤーに置かれても良い。
+このセクションの最後には、我々は4つの方法をまとめて議論し、Codius のために我々が選んだGoogleのネイティブクライアントに対して説明を行う。
 
-## Modules
+## 1. 仮想マシーン
+仮想マシーン環境は1つの物理的なマシーンの中で、分割されているいくつものコンピューターを動作させるための環境のことをいう。
+サーバーか、コンピューターは様々なBMを起動することができ、それぞれのVMは単体で完全な動作環境を持っている。
+もっとも最近の実装ではVMのセキュリティはコンピュータのプロセッサーの仮想化の仕組みに依拠している。
+VMと外の世界とのやり取りや、ホストマシーンが仮想マシーンモニターによって厳しく管理されている、hypervisorとしても知られている。
 
-Traditional contracts often share common "boilerplate" elements and smart contracts are no different. Any smart oracle system is likely to offer some form of code reuse. This adds convenience as well as security. 
+VMの技術は1960年代に遡る。それはコードのサンドボックス化のために広く使われ
+大半のクラウドコンピューティングのプロバイダーは様々なユーザーがサーバーごとにコードを走らせられるようにするために仮想マシーン(VM)を取り入れた。VMは、コードをサンドボックス化するための最もセキュアな方法かも知れないが、不利な点としてはコンピュータの資源の面で、比較的にハイコストであるということだ。
+1つ1つのインスタンスが完全なOSを持つため、1つのコントラクトを実行するために時間とエネルギーを必要とする仮想マシーンは、多くのコントラクトを実行するためには不向きである。
+それにもかかわらずホストがVMを選択肢として選ぶかもしれないのは、所有者がより一層安全な動作環境のために費用を払おうと思うような
+高価なコントラkとの選択肢としてVMがホストに選ばれるかもしれないからだ。
 
-Many contracts will have relatively simple and easy to understand logic built on top of well-known and widely used modules. Modules could encompass basic functionality, such as mechanisms to connect to Bitcoin or Ripple. They could also include more advanced features such as a standard auction, escrow, or bond implementation. The logic would likely be widely used and verified by many independent parties.
-
-Codius uses modules identified by hashes that can be shared and imported by multiple contracts.
-
-# Code Sandboxing
-
-The heart of the smart oracles concept is the ability for users to agree on the code of a contract and then to upload it to a trusted third party or parties for them to execute it. Smart oracles must be able to safely execute the user code, which is untrusted and may actually be malicious. Oracles must protect their own systems and the integrity of the other contracts they are running.
-
-The four most commonly cited methods for sandboxing, or constraining the functionality of, untrusted code are described below. Different smart oracle systems may choose to use distinct subsets of these options, but they can be layered together for increased security. At the end of this section we will discuss the four methods together and explain our selection of Google’s Native Client for Codius
-
-## 1. Virtual Machines (VMs)
-
-Virtual Machines (VMs) are environments that emulate separate computers within a single physical machine. A server or computer can run multiple VMs and each will have its own complete operating system. In most modern implementations, VM security relies on the computer processor’s virtual instruction set. Communications between the VM and the outside world or the host machine are strictly managed by a Virtual Machine Monitor, also known as a hypervisor. 
-
-VM technology dates back to the 1960s and is now widely used for sandboxing code. Most cloud computing providers use VMs to run multiple users’ code per server. VMs may be one of the more secure methods for sandboxing code but the downside is that they are relatively costly in terms of computer resources. Since each instance contains a full operating system, the time and energy to start one each time a contract is run is impractical for many contracts. Nevertheless, hosts may choose to offer VMs as an option for high value contracts where the owners will be willing to pay more for a safer execution environment.
 
 ## 2. Operating System Protection Domains
+保護されたドメイン、いいかえると、"rings"は有名なx86のような多くのプロセッサーの構造の上に立てられている。
+保護されたドメインは一般的にOSによって使用され、他のプロセスや、ハードウェアに対してのアクセスから独自のプロセスを孤立させることを可能にしている。完全に保護されたドメインに依存するセキュリティの技術は、プロセスベースの孤立化を含み、FreeBSDや、jailsや、Linux Containers(LXC), [SELinux](http://selinuxproject.org/), [AppArmor](http://wiki.apparmor.net/index.php/Main_Page) など様々なものがある。
 
-Protection domains, or "rings", are built into many processor architectures, notably x86. They are used typically by the operating system and allow it to isolate individual processes from each other and from access to the underlying hardware. Security techniques that ultimately rely on protection domains include process-based isolation, FreeBSD jails, linux containers (LXC), [SELinux](http://selinuxproject.org/), [AppArmor](http://wiki.apparmor.net/index.php/Main_Page) and many more.
 
-Container systems, such as [Docker](http://www.docker.com), are quickly [gaining popularity](http://googlecloudplatform.blogspot.com/2014/07/welcome-microsoft-redhat-ibm-docker-and-more-to-the-kubernetes-community.html) over traditional VMs for software deployment because they are lighter and faster to start. However, these containers are [not secure enough](https://developers.google.com/compute/docs/security-bulletins?_ga=1.91563352.392654364.1401901573) to be used as a sandboxing technology for untrusted code. 
+[Docker](http://www.docker.com)のようなコンテナシステムは、急速に [有名になった](http://googlecloudplatform.blogspot.com/2014/07/welcome-microsoft-redhat-ibm-docker-and-more-to-the-kubernetes-community.html) 。
+何故ならば軽量で直ぐにスタートが出来るためだ。しかしながらコンテナは[十分なセキュリティを持たない。](https://developers.google.com/compute/docs/security-bulletins?_ga=1.91563352.392654364.1401901573)
+しかしながらコンテナは信頼出来ないコードをサンドボックス化するために使われることとなるだろう。
 
-Under this model, all of the security relies on the host operating system’s ability to enforce the privilege layers. This means that bugs in the kernel may lead to sandbox exploits. Furthermore, most popular operating system kernels provide a very large attack surface making it fundamentally harder to guarantee their security compared to a sandbox that relies on a smaller trusted code base. That said, operating system-based features such as protection rings and process-based isolation can be layered with other mechanisms for additional security.
+このモデルにおいて、全てのセキュリティはオペレーティングシステムが特権的なレイヤーを強制できるかの能力に依拠してしまう。
+このことはカーネル上のバグがあった場合には、サンドボックスが破壊されることに繋がるかもしれないことを意味する。
+更にいえば、最も有名なカーネルが大きな攻撃の表面を作ってしまっていることは
+小さな信頼できるコードベースに依存するサンドボックスに比べるとセキュリティを確保することは根本的に難しくなってしまっている。
 
-## 3. Software Fault Isolation
+いわば、オペレーティングはシステムベースであり、Protection ringsのような機能と、プロセスべースの孤立化のような機能は、セキュリティを増加するために他のメカニズムによってレイヤーを追加されるかもしれない。tional security.
 
-[Software Fault Isolation (SFI)](http://static.googleusercontent.com/media/research.google.com/en/us/pubs/archive/35649.pdf) relies on compiling software to a reduced instruction set, or constrained set of possible commands at the machine code level. The sandbox can enforce its rules by statically verifying the binary to ensure that it does not include any operations outside of the allowed set.
+## 3. ソフトウェアの障害分離
+[障害分離 (SFI)](http://static.googleusercontent.com/media/research.google.com/en/us/pubs/archive/35649.pdf)
+マシーンコードのレベルでソフトウェアを減少された詳細とコマンドが制限された状態にソフトウェアをコンパイルすることによるものである。
+許されてない一連の外部のオペレーションを含まないことが
+保証されているバイナリーであるかどうか解析的に調べることによって、
+サンドボックスはそのルールを強制することが出来る。
 
-SFI is an attractive form of sandboxing, because the verifier is the only trusted component and can be implemented using very little code. This results in a minimal trusted code base, which makes the system easier to verify and therefore more likely to be secure.
+SFIは魅力的なサンドボックス化の手段のひとつだ。何故なら証明手段はただ信頼されている構成要素であり、最小の信頼されているコードを使うだけで実装できる。
+これは小さい信頼出来るコードベースとなり、コードベースによって、システムを簡単に証明することが出来る、
+そしてそれゆえにより一層安全となる。
 
-## 4. Capability-based security
+## 4. 可能性によるセキュリティ
+可能性によるセキュリティはプログラムは使われるべきでない機能や資源についての参照を持つことが決して出来るべきではないという設計原理である。
+Orwellの1984年の [“英語の表現力を制限することによる個人の思考の抹消”](http://en.wikipedia.org/wiki/List_of_Newspeak_words) による"Newspeak"に似ているものとして、最も単純に分かりやすい。
+もし不法な思考を述べるための言葉さえも持たなければ、法を犯すことは出来ないだろう。
+プログラムにおいての原理とよく似ている。
 
-Capability-based security is the design principle that programs should not even be able to reference functionality or resources that they are not meant to use. It is most simply understood as akin to "Newspeak" from Orwell’s *1984*, which seeks to [“eliminate personal thought by restricting the expressiveness of the English language.”](http://en.wikipedia.org/wiki/List_of_Newspeak_words) You cannot break the law if you do not even have the words to express an illegal thought. The principle for programs is similar.
+スマートコントラクトのシステムは、特定の能力を持った言語の中で書かれる必要なコントラクトによる信頼出来ないコードを
+サンドボックス化することが出来る。
+そのプログラム言語[E](http://erights.org/index.html)は、騙すことが出来ない可能なトークンを使うことによって、
+全てのリソースがアクセスされるようにデザインされた言語である。
+Javascriptのような根本的にインタープリター型の言語が根本的に似ている原理を用いている。
+その言語は只特定のクラスと機能を持っている、ー例えばブラウザ上で動くwebのAPI-である。
+あるシステムはこれらの同じプロパティーを用いて、別々のカスタマイズされた言語を実装することも出来る。
+しかし不幸なことに、もし可能性ベースのセキュリティは、使われているサンドボックス化のレイヤーただ1つのレイヤならば
+全てのコントラクトの作者は他のコンテキストでは広く使われていない1つの言語を使わなければならなくなってしまう。
 
-A smart contract system could sandbox the untrusted code by requiring contracts to be written in a specific capability-based language. The programming language [E](http://erights.org/index.html) was specifically designed to require that all resources be accessed using unforgeable capability tokens. Interpreted languages such as JavaScript fundamentally use a similar principle: the language only exposes certain classes and functionality – such as web APIs – in the browser. A system could also implement a separate custom language with these same properties. Unfortunately, if capability-based security is the only sandboxing layer used, every contract author will be forced to use a single language that is not widely used outside of this context.
+## Codiusとgoogle native client Codius and Google Native Client
+[Google’s Native Client](http://static.googleusercontent.com/media/research.google.com/en/us/pubs/archive/34913.pdf) 
+は大半のコンピュータのプロセッサーによって用いられている低レベルのコマンドである、信頼出来ないx86コードを実行するためのサンドボックスである。
+ネイティブのクライアントは、ウェブサイトが通常HTML/CSS/Javascriptに制限されていることに反して、
+コンパイルされたバイナリのコードをウェブ上で走らせるために開発されている。
+ネイティブのクライアントは、潜在的に悪意あるコードからユーザーを守るために、
+制限されたソフトウェアの障害分離の上に数々の改善を行っている。
 
-## Codius and Google Native Client
+ネイティブのクライアントはあらゆるプログラミング言語を走らせるために使われる事ができ、
+現在はC, C++, Python,V8 Javascript, Ruby, Go, Mono, Lua そして最新のNaClのX86-32とx86-64の構造もサポートしている。
+同様にARM、MIPSもサポートしている
+Goolge はネイティブクライアントを、多大なコンピューターパワーを必要とするウェブアプリに使用している、例えば[Hangouts Video](http://www.cnet.com/news/in-chrome-googles-hangouts-plugin-goes-extinct/) や [QuickOffice](http://techcrunch.com/2013/02/22/google-ports-quickoffice-to-native-client-for-chrome-will-launch-with-full-editing-features-in-about-3-months/)でありこれらの中で、chrome OSのアプリと信頼出来ないコードのホスティングを行うデータセンターにも使用している。
+最新のベンチマークでは、 [benchmarks](https://developer.chrome.com/native-client/faq) 
+最新のものは運べるネイティブのクライアントのモジュールを店、10~25% LLVMでコンパイルされたネイティブのコードよりも遅くなっていることを示している、それゆえに、ネイティブクライアントは立ちあげの際に効率的なだけでなく、高性能な実行をもっている。
 
-[Google’s Native Client](http://static.googleusercontent.com/media/research.google.com/en/us/pubs/archive/34913.pdf) is a sandbox for running untrusted x86 code, the low-level commands used by most computer processors. Native Client was developed to run compiled binary code on the web, as opposed to the HTML/CSS/Javascript that websites are normally limited to. Native Client makes a number of improvements on top of software fault isolation (described above) to provide a constrained execution environment that protects users from potentially malicious code. 
+Codiusはネイティブクライアントを用いている何故ならば、セキュリティ、パフォーマンス、柔軟性の独自のコンビネーションを提供しているためだ。
+ネイティブクライアントはVMよりもかなり軽く、コンテナを扱うOS全体の表面よりも小さな攻撃面となっている。
+仮想マシンとコンテナは将来的にパフォーマンスとセキュリティのより良いバランスになるように開発されていくかもしれないが、
+現在のところは我々の要求を満たしていない。
 
-Native Client can be used to run any programming language and currently supports C, C++, Python, V8 JavaScript, Ruby, Go, Mono, and Lua. Recent versions of NaCl support x86-32 and x86-64 architectures, as well as ARM and MIPS. Google uses Native Client for computationally intensive web apps, such as [Hangouts Video](http://www.cnet.com/news/in-chrome-googles-hangouts-plugin-goes-extinct/) and [QuickOffice](http://techcrunch.com/2013/02/22/google-ports-quickoffice-to-native-client-for-chrome-will-launch-with-full-editing-features-in-about-3-months/), among others, as well as ChromeOS apps and datacenter hosting of untrusted code. The latest [benchmarks](https://developer.chrome.com/native-client/faq) have shown that Portable Native Client modules run only 10-25% slower than LLVM-compiled native code, so Native Client is not only efficient to start up but it also provides performant execution.
+コントラクトが特定の機能ベースのプログラミング言語によって書かれているように求めることは、
+システムに採用されることを不必要に遅らせることになるだろうと議論した。
+むしろ、ホストのいくつかの著者が、カスタムか、資格準拠の言語によってコントラクトが書かれることを好むのであれば、
+彼らはネイティブクライアントのサンドボックスの中でも書くことが出来るだろう、そして他のセキュリティレイヤーを与えることが出来るだろう。
+全てのプログラミングをサポートするために十分に柔軟である一方で、
+ソフトウェアの障害分離とネイティブクライアントは小数の信頼できるコードには依拠しており、
+そして既に開発されて広く使われていrうモジュールの再利用を認めている。
 
-Codius uses Native Client because it provides a unique combination of security, performance, and flexibility. 
+# コントラクトnoAPI
+喩えスマートコントラクトのコードがサンドボックス化され、そして機能が制限されてもスマートオラクルは
+特定のAPIを、スマートオラクルが走らせるコントラクトに対して用いることを望むだろう。
+機能的により粒度の大きなコントロールをコントラクトに与えるために、Codiusのコントラクトの執筆者は、どのAPIに対してアクセススべきなのかを明白に定義する。
 
-Native Client is lighter weight than a VM and provides a much smaller attack surface than an entire operating system managing containers. VMs and containers may develop a better balance of performance and security in the future, but they do not meet our requirements at present. 
 
-We argue that requiring contracts to be written in a specific capability-based programming language would needlessly hamper the adoption of the system. Rather, if some authors or hosts prefer contracts to be written in a custom or capability-based language they can also do so within the Native Client sandbox and it will provide yet another security layer.
+コントラクトのホストが、彼らが選んだ任意のAPIを開発し、公開しようとも、サンドボックの中で、大分のAPIを実行するアプローチを取る。
+APIは複雑な機能のための建築材であるが、
+APIはスマートコントラクトのコードのベースの一部に必ず信頼出来るものとしてならなければならない。
+APIはモジュールは、簡単に開発され、特定のコントラクトに組み込まれるが、ホストには組み込まれない。
 
-Software fault isolation and Native Client rely on a minimal trusted code base while being flexible enough to support all programming languages and allow for the reuse of already-developed and widely-used modules.
-
-# Contract APIs
-
-Even though the smart contract code is sandboxed and the functionality is constrained, smart oracles will want to expose specific APIs (Application Programming Interfaces) to the contracts they run. In order to give more granular control over contract functionality, Codius contract authors explicitly specify what APIs they should be able to access.
-
+下記がスマートオラクルが提供すると想定している核となるいくつかのAPIである。
+これらはコーディウスによって提供されるだろう
 Although contract hosts can develop and expose any APIs they choose, we would in general argue for an approach that emphasizes code inside the sandbox over external APIs. APIs are the building blocks for complex functionality, but they must become part of the trusted code base of the smart oracle. Modules, on the other hand, can be easily developed and included for specific contracts and are not integrated into host.
 
 Below we describe some of the core APIs we expect smart oracles to offer, and those that Codius will provide.
