@@ -451,122 +451,205 @@ BitcoinやRippleと共にすぐに動くようになる。このことは恣意�
 署名を生成するためにはコントラクトのインスタンス同士が互いに通信し、お互いを知らなければならないことを示している。
 
 #### (EC)Schnorr 署名について
-Sc
-The Schnorr signature algorithm is an example of a scheme that allows for the composition of multiple independently generated signatures into one. Each signing entity, a contract instance running on one of the smart oracles, would be able to produce and publish their signature. Another entity could verify each of the shares of the signature and, if there are a sufficient number, compose them. [OpenSSH](http://www.openssh.com/txt/release-6.5) recently added support for a particular type of Schnorr signature called [Ed25519](http://ed25519.cr.yp.to/), and [Ripple](https://ripple.com/dev-blog/curves-with-a-twist/) is currently considering adding support for this signature algorithm. Unfortunately, Bitcoin does not support Ed25519 so this particular threshold scheme would not currently be compatible with it. Nevertheless, Ed25519 represents an efficient algorithm for composable, flexible threshold signatures so we believe it may be a good scheme to be used in concert with the multiple host smart oracle model.
+Schnorr の署名アルゴリズムは、複数の独立した署名の組み合わせがが1つの生成された署名となることを可能とする
+スキームの例である
+それぞれの署名エンティティ、スマートオラクルの1津の上で稼働しているコントラクトのインスタンスは署名を生成して、発行する事が出来るだろう。ほかのエンティティは署名の共有しているお互いの証明を行うことが出来るだろう、そしてもし十分な数があり、組み合わせる事が出来るならば。
+[OpenSSH](http://www.openssh.com/txt/release-6.5)  は最近Schnorr signature を追加した。[Ed25519](http://ed25519.cr.yp.to/), そしてrippleもだ。 [Ripple](https://ripple.com/dev-blog/curves-with-a-twist/)
+Schnorr 署名 のアルゴリズムの1つの例としては、複数の独立した姿勢された署名を1つの署名にするものがある。
+それぞれの署名エンティティ、スマートオラクルの1つの上で走るコントラクトは
+他のエンティティは署名の共有の各々を認証する事が出来る。そして十分な数が揃えば結合する。
 
-## Billing
+不幸なことにBitcoinではEd25519に対応していない、それゆえ特定のしきい値のスキームは現在のところ適合しない。
+それにもかかわらず、Ed25519は構成可能で柔軟なしきい値署名を作るために十分なアルゴリズムであると示している、それゆえ
+我々はこの仕組みが複数のホストによるスマートオラクルのモデルに、適合する良い仕組みではないかもしれないと信じている。
 
-One of the most flexible pieces of smart oracles is the billing system that allows contracting parties to pay the smart oracles for the contract execution. The billing system is entirely decoupled from the core system design so smart oracles can accept any payment methods they choose, from credit cards to Bitcoin. The decision to require costs to be prepaid or billed after the fact is also left entirely to the oracles’ operators.
+## 請求Billing
+もっとも柔軟なスマートオラクルの断片は請求システムが契約当事者が、コントラクトの実行の対価としてスマートオラクルに支払う
+請求システムである。
+その請求システムは、完全にコアのとは切り離されたものであり、それゆえにスマートオラクルは、
+クレジットカードからビットコイン迄どのような支払いの方法を契約当事者が選んだとしても受け付ける事が出来る。
+費用がプリペイド式なのか、コントラクトの実行後請求されるのかを決定することは、
+スマートオラクルのオペレーターの決定に依拠している
 
-## Fault Tolerance
 
-There are several guarantees that a smart contract could aim to provide, including:
+## フォールトレランス性
+スマートコントラクトが提供しようとする幾つかの保証が下記にある。
+* 正当性 - コードは誠実に書かれたまま実行される
+* 可用性 - いつでもそのコントラクトとやり取りを行うことが出来る
+* 秘匿性 - 明白に公開されようとしている値ではないかぎり、公開されない。
+スマートオラクルに対しての我々の提案は、フォールトレランス性のための特定のアルゴリズムを強制しないことだ。
+それはフォールトレランス性の水準は完全にコントラクトに依存することを意味している。
 
-* Validity - The code is faithfully executed as written.
-
-* Availability - It is possible to interact with the contract at any time.
-
-* Confidentiality - Values that are not explicitly meant to be disclosed, will not be disclosed.
-
-Our proposal for smart oracles does not mandate a specific algorithm to be used for fault tolerance, meaning the level of fault tolerance depends entirely on the contract.
-
+我々の解析では、しきい値アルゴリズムを用いているコントラクトの例では、 *t* が しきい値(threshold)そして*n*がコントラクトホストの合計である。
+その閾値*t*は1より大きくなければならず、*n*よりも小さくならなければならない。
+署名を生成するためには、*t+1*の署名者を必要とする
+我々が、幾つかのクライアントによって全てのコントラクトに対してのリクエストが開始される事を想定している。
+それぞれのクライアントが自らのリクエストを成功させようとすることを想定している。
 For our analysis we assume an example contract using a threshold signature scheme where *t* is the threshold and *n* is the total number of contract hosts. The threshold *t *must be greater than one and less than *n*. To create a signature *t+1* signers are required. We assume that all requests to the contract hosts are initiated by some client. We assume that each client wants its own request to succeed.
+そのようなコントラクトは、*t*の過ち迄は正当性を保証し、
+また、(*n - t) -1*の過ちが起きるまでの、秘匿性の保証に対してのフォールトレランス性を保証する、可用性を提供する
 
-Such a contract would provide validity guarantees for up to *t* faults, availability guarantees for up to (*n - t) - 1* faults and no fault tolerance for confidentiality guarantees.
+### 秘匿性
 
-### Confidentiality
+強く秘匿で有ることが求められているのであれば、契約当事者には幾つかの選択肢を持っている。
+彼らはコントラクトを幾つかのパーツへと区分し、そしてそれぞれのパーツに対して異なるコントラクトホストの組みを使う方法を選ぶかもしれない。この場合には、異なるコントラクトの組みの間の関係を隠すために、秘匿化された署名を使うことが可能だ。
 
-If stronger confidentiality guarantees are required, the parties have several options. They may choose to compartmentalize parts of the contract and use different sets of contract hosts for each part. In this case it would be possible to use blind signatures to hide the association between the different parts of the contract.
+暗号技術を用いた他の選択肢には、
+コントラクトホストが作動する実際のデータを彼らから隠すための例えば同型暗号化と、ゼロナレッジプルーフのような技術がある。
+最後に多くの場合には当事者は、オフラインのコントラクトを用いるかもしれない。
+それによって、どのコントラクトホストにも、
+争議が起こらない限りは、自身の情報を見せる必要がない。
+こちらのセクションを参照 [オフラインコントラクト](#offline-contracts).
 
-Another option is to use cryptographic techniques such as homomorphic encryption and zero-knowledge proofs to hide the actual data that the contract hosts are operating on from them.
 
-Finally, in many cases, parties may choose to use offline contracts, which means they do not have to reveal any information to any contract host unless a dispute arises. See section [Offline Contracts](#offline-contracts).
+# コントラクトクライアント
+スマートコントラクトに対しての参加を管理するために、それぞれの当事者は、コントラクトホストとのやり取りを彼らの側で実装するためのソフトウェアが必要となる。
 
-# Contract Clients
+多くのコントラクトのモジュールのために、対応するクライアントのソフトウェアがある。
+使い方に応じて、これらのソフトウェアは、きれいなGUIから、シンプルなコマンドラインツール迄、非常に異なる性格を持っている。
+この白書の目的として、我々はコントラクトの作り手が適切なクライアントも提供するか、
+第三者の開発者が既存のクライアントがコントラクトとやり取り出来るようにするための説明を提供することを想定している。
 
-In order to manage their participation in smart contracts, the parties need software which implements their side of the interaction with the contracts host.
+# オフラインコントラクト
 
-For many contracts modules we expect there to be corresponding client software. Depending on the use case, this software may have very different characteristics, from elegant graphical user interfaces to barebones command-line tools. For the purposes of this white paper, we assume that the authors of contracts will also provide suitable clients or instructions for third-party developers to let their existing clients interact with the contract.
+現在の法律のシステムでは大半のコントラクトは完全にオフラインである。例えば、法的な機関を呼び出すことはない。
+これは契約当事者に対して合意した契約を守らせようとする法的な機関を呼び出すという、恐れがあるためだ。
+スマートコントラクトの領域においても、オフラインのコントラクトは同様に可能性があり有用である。
+当時者は互いに下記のようなプロトコルを守る。
 
-# Offline Contracts
+1. 合意した契約を破った場合に、互いの当事者に対してペナルティがあるコントラクトを作成する。
+2. ランダムな値を契約のコードの最後に加える。これはそのコードのハッシュ値からコントラクトの詳細を得ることを困難にするためのものである。
+3. 公開鍵と、コントラクトが受け取るであろう鍵についての情報を、1つないし複数のホストから受け取るリクエストを送る、
+ だが決して本物のコントラクトをアップロードしてはならない。
+4. Escrowされた資金に対してのアクセスを持つ公開鍵、または当事者のアセットに対しての影響を持つ公開鍵を渡す。
+5. オフラインで互いに通信しあうことが出来るようになる。
+6. もし契約当事者が他人を騙すことがあれば、被害者はコントラクトをアップロードして、
+　契約不履行に対しての罰則を貸すためのコントラクトを走らせる。
 
-In the current legal system, most contracts complete "offline", i.e. without invoking the legal system. It is the threat of invoking the legal system which incentivizes the parties to adhere to the agreed-upon terms.
+どの契約当事者も不正を働かない限りにおいて、コントラクトは決してアップロードされ、実行されることはない。
+下記に注意して欲しい。
 
-In the realm of smart contracts, offline contracts are also possible and useful. Parties would follow a protocol along these lines:
 
-1. Create a contract with penalties for each party if they violate the agreed-upon terms.
+* もし契約当事者が不正を働いた場合には、他の契約当事者は契約を本当にアップロードして、ペナルティを課すことが出来る
+という恐れに対して信頼しなれければならない。
+繰り返すが、契約当事者が契約当事者が訴えるだろうという信頼出来る恐れを持っているという点において、
+上記のことは現在の法律システムと似ている。
+スマートコントラクトにおける1つの違いは、
+"適している"ことは幾分安価（無料に近い）であり、早く（即時に近い）、そして予測できる結果を生む。
 
-2. Add a random value to the end of the contract code. This will make it intractable to gain any knowledge about the contract details from the hash of the code.
 
-3. Request the public key or keys that the contract *would* receive from the contract host or hosts, but do **not** upload the actual contract.
+* 上記で述べたように、このタイプのコントラクトは争議が起きない限りに、コントラクトを走らせるコストをかけないで済む。
+これはどのようにしてコントラクトホストが収益を上げるかということに対しての疑問を持ち上げる。
+, this type of contract avoids the costs of running the contracts except in the event of a dispute. This may raise the question how contract hosts make money. We can see two ways:
+我々は2つの方法を考えている。
+    1. コントラクトのホストが、争議が起こった際に収益を上げられる。
+    2. コントラクトのホストは、公開鍵を発行することから収益を上げられる。
 
-4. Give the public key(s) access to escrowed funds or some other form of power over the parties’ assets.
+* Step3で使われている[identity-based cryptography](http://en.wikipedia.org/wiki/ID-based_cryptography)もしくはコントラクトを呼び出すことを避ける事が出来るだろう。（だがある種のメッセージに対しての制約、例えばメッセージが
+コントラクトのハッシュ値を含む特定のフォーマットのであることに依存しているようにしなければならない）
+そのような機能を提供するかどうかの選択をするのはコントラクトホストである。
 
-5. The parties can now proceed to interact with each other offline.
+ or It is possible to avoid the call to the contract host in step 3 using by allowing all contracts on the same host to sign messages with a common key (but certain constraints on the message, e.g. forcing the message to adhere to a specific format which includes the contract hash.) It would be the contract host’s choice whether or not to offer such functionality.
 
-6. If any party cheats any other, the victim can upload the contract and run it to impose penalties for breach of contract.
+# 金融的なアプリケーションと、それを超えたアプリケーション
 
-As long as none of the parties cheat, the contract will never get uploaded and executed. Some notes:
+全般的にスマートコントラクトは、明確なコンディションとアウトプットを構成しているあらゆる種類の合意と関係性を形成するために使われる事が出来る。スマートオラクルはその実装を簡単で柔軟で、パワフルなものとする。
+下記がそのような
+システムが大変拡張可能なものであれば、我々は機能をこの地点から更に広げて、
+エコシステムが開発し、コントラクトのホストが今まで出来上がってきたモジュールや、既存のコントラクトを用いて
+としての機能提供が出来る事を期待出来る。
 
-* Parties will have to make credible threats that they will actually upload the contract and impose penalties if the other side cheats. Again, this is analogous to the current legal system, where parties have to have a convincing threat that they will sue.
-One difference is that with smart contracts, the "suit" may be cheaper (nearly free), faster (nearly instant) and have a predictable outcome. 
 
-* As mentioned, this type of contract avoids the costs of running the contracts except in the event of a dispute. This may raise the question how contract hosts make money. We can see two ways:
+1. 価値のネットワークの橋となること。
+BitcoinやRippleのような分散形のネットワークが別々の台帳や、アカウントと残高の追跡を行っているブロックチェーンを維持する。
+伝統的な金融システムは同様にして自身の台帳を所持してきた。
+スマートオラクルの上に出来上がるコントラクトは、自動的で完全に信頼できる分散形のシステム間の橋和ツィとなるだろう。
+そのような橋が1つのシステムの支払いを受け付け、
+すぐさま他の残高を発行したり、他の支払いを開始したりすることが出来る。
 
-    1. Contract hosts make money from disputes
+2. Escrow スマートコントラクトによって、2人の人間の間の交換を監視するためのEscrow用のアカウントを簡単に作ることが出来る。
+商品や所有権やサービスの購入者が支払いをコントラクトのアカウントに届けるだろう。
+そのコントラクトは外部のシステムを監視する、例えばドメインの名前のためにあるWHOISのレジストラや、不動産の購入のための公の家の所有権台帳。
+所有権が販売者から購入者へと移される時に、コントラクトは自動的に保持していたファンドを売り手に解放する。
 
-    2. Contract hosts make money from issuing the public keys (see step 3 above)
+3. 暗号通貨の財布のコントロール
+現在のビットコインやRippleはプル型の支払いを行うための良いメカニズムを持っていない、そのため、クレジットカードやデビットカードが行っているような方法にて、売りては買い手に変わって支払いを開始する必要がある。
+コントラクトによって支配されている財布によって、様々なタイプの複雑な所有権を内包することが出来るようになる。
+毎日の定期引き出しシステムから、特定のエンティティに対してのアクセスを許したり、拒絶したりするシステム迄だ。
+これにより定期購読や、条件付き支払い、そして粒度の大きいウォレットに対してのアクセスを秘密鍵を開示すること
+が可能となる。
 
-* It is possible to avoid the call to the contract host in step 3 using [identity-based cryptography](http://en.wikipedia.org/wiki/ID-based_cryptography) or by allowing all contracts on the same host to sign messages with a common key (but certain constraints on the message, e.g. forcing the message to adhere to a specific format which includes the contract hash.) It would be the contract host’s choice whether or not to offer such functionality.
+4. デジタルアセットのオークション
+もしデジタルアセットや、タイトルに対して所有権がスマートコントラクトに対して与えられているならば、
+スマートコントラクトはオークションに対してのルールを自明に実行する事が出来る。
+指値の際には、BitcoinやRippleのようなネットワーク上でのシステムにおいての支払いを受け付け、
+そして買った人以外には全て支払いを返すシステムを設定する、
+もしくは署名されたトランザクションがコントラクトによって、保存されることが出来、
+勝者が決まった時にのみトランザクションが実行されるようなシステムである。
 
-# Financial Applications and Beyond
 
-Smart contracts in general can be used to model any type of agreement or relationship that consists of clear conditions and outcomes. Smart oracles makes the implementation simple, flexible, and powerful. 
+5. デリバティブ
+デジタル、ないし非デジタルのアセットのパフォーマンスを監視するためのコントラクトが、先物取り引きや、先渡取引、スワップ取引や、オプション取引の中で使われるだろう
 
-The following are some of the applications we can anticipate now, loosely ordered from the simplest to the most complex. Since the system is so extensible, we expect the functionality to expand greatly from here as the ecosystem develops and contract authors build on the ever growing base of modules and existing contracts.
+6. 負債とエクイティ
+これ迄定められたルールに従って実行される支払いと権利に基づくその他の証券には、
+スマートコントラクトとして書くことが出来る者が含まれる。
 
-1. Bridges between value networks. Distributed networks like Bitcoin and Ripple maintain separate ledgers or blockchains that track accounts and balances. Traditional financial systems have their own ledgers as well. Contracts built on smart oracles can create automatic and fully trustworthy bridges between disparate systems. Such a bridge could accept payments in one system and immediately issue a balance or initiate a payment in another.
+7. スマートプロパティ
+古典的なスマートプロパティの例は、誰が所有者か分かる車だ。移転可能であるが、偽造することが不可能なディジタルトークンである。
+コントラクトは所有権の移転を管理するために設定される。
+このことは一時的な権利の移譲を行い、潜在的に負債として所有権を使うような他の合意をも含む。
 
-2. Escrow. Smart contracts can easily be set up as escrow accounts that monitor an exchange between two people. The buyer of some goods, property, or services would transfer the payment to the contract account. The contract would monitor external services, such as WHOIS registries for domain names or public home ownership records for real estate purchases. When the ownership has been transferred from the seller to the buyer, the contract would automatically release the funds to the seller.
 
-3. Cryptocurrency wallet controls. Currently Bitcoin and Ripple have no good mechanism for enabling pull payments, where the seller can initiate a payment on behalf of the buyer in the way that credit and debit cards do. Wallets controlled by contracts could include many different types of complex controls, from daily withdrawal limits to granting and revoking access for specific entities. This would enable subscription and conditional payments, and granular controls over wallet access without disclosing the private key.
+8. 選挙
+将来スマートコントラクトは、民主的で官僚的で、その他の形の支配の構造を資産や、組織にさえ及ぼすことが出来るようになるだろう。
+他のすべてのアプリケーションとともに、コントラクトは事前に定められた契約を執行し、自らの契約を変更するためのルールすら含んでいる。
+多くの火金融的なアプリケーションは、より一層複雑な基盤をもとめ、一層開発されたエコシステムを必要とする。
+それ故に、選挙システムが出来上がる迄には時間がかかると考えている。
 
-4. Auctions for digital assets. A smart contract can trivially carry out the rules for an auction if it is given ownership over a digital asset or title. It can either be setup to accept payments on a network like Bitcoin or Ripple as bids, and return all but the winning person’s bid, or signed transactions can be stored by the contract code directly and only the winner’s submitted.
+# 終わりに
+スマートコントラクトは、技術、ビジネス、法律の新しいフロンティアだ。
+この文書と我々の実装に依って、スマートコントラクトの概念が現実となることに寄与できることを望む。
 
-5. Derivatives. Contracts that monitor the performance of digital or non-digital assets can also be used as futures, forwards, swaps, options.
+スマートオラクルは、現実世界の情報を提供するオラクルの概念と、コードが実行されるサンドボックス環境の概念を結びつけたものだ。
+それは既存の分散形のビットコインやRippleのようなシステムとは独立しており、あらゆるインターネットベースのサービスと交流することが出来る。このことは分散形の合意形成データベースをも含む。
+信頼出来ないコードを分散形のネットワークから切り分け、複雑さを減らす、そして、そのようにしてどちらのシステムにおいても、セキュリティを向上させることが出来る。
 
-6. Debt and equity. Other securities based on payments and rights that are carried out according to predefined rules can also be written as smart contracts. 
+Codiusの実装では、信頼出来ないコードをサンドボックス化するために、Google のネイティブクライアントを用いており、
+このことは開発者があらゆるプログラミング言語でコントラクトを書くことを可能とする。
+決定論的なコンパイル、ハッシュ、コントラクトとモジュールのIDを安全に証明されるための署名されたキー、を使っている。
 
-7. Smart property. The classic example of smart property is a car that knows who its owner is based on a transferable but non-forgeable digital token. Contracts can be set up to govern the transfer of ownership and accompanying rules. This includes temporary delegation and potentially use of the property as collateral in other agreements.
+我々は、信用の必要性を減らし、高い価値をもたらす使い方のための分散形のコンピューティングに対しての多数で行う署名の方法を提案する。
+多数の署名のための方法が、分散形のコンピューティングが
 
-8. Voting. In the future smart contracts can be used to enforce democratic, bureaucratic, and other types of control structures over assets or even organizations. As with all of the other applications, the contracts enforce predefined rules, even including rules for modifying the contract’s own code. Many non-financial applications require more complicated infrastructure and a more developed ecosystem so we expect that it will take some time for this to be built.
 
-# Conclusion
+sly required lengthy legal contracts can be translated into code and run automatically by smart oracles. Smart contracts hold the potential to empower people to build a fairer, more affordable and more efficient legal system and smart oracles are one of the simplest ways to realize that dream.
 
-Smart contracts are an exciting new frontier for technology, business, and law. We hope that this paper and our implementation is a contribution towards bringing these concepts to life.
+参加したいと思いましたか？もしそうなら私達のコミュニティへ是非! [www.codius.org](http://www.codius.org)
 
-Smart oracles combine the idea of an oracle, which provides information about the real world, with a sandboxed code execution environment. It is independent of existing distributed networks such as Bitcoin and Ripple and can interact with any Internet-based service, including all distributed consensus databases. Separating the untrusted code execution from distributed networks reduces the complexity and thus increases the security of both systems.
 
-The Codius implementation uses Google’s Native Client to sandbox untrusted code, which enables developers to write contracts in any programming language. It uses deterministic compilation, hashes and signed keys to securely identify contracts and modules. We suggest methods for multi-party signatures to distribute computing for lower trust or higher value scenarios.
+# 謝辞
+この文書は、サンフランシスコのRipple Labに在籍するEvan SchwartzとStefan Thomasによって執筆されました。
+オフラインコントラクトを指摘してくれたDavid Schwartzに感謝します。
 
-Codius and smart oracles in general open up new possibilities for developers, entrepreneurs, and enterprising legal and financial professionals. Agreements that previously required lengthy legal contracts can be translated into code and run automatically by smart oracles. Smart contracts hold the potential to empower people to build a fairer, more affordable and more efficient legal system and smart oracles are one of the simplest ways to realize that dream.
+お世話になったコミュニティは多すぎて書ききれません。
+けれども、幾人かのとても貢献してくれた個人とチームに対してここに謝辞を述べたいと思います。
 
-Want to get involved? Join the community! Visit [www.codius.org](http://www.codius.org)
+* Gavin Andresen
+[programmable ](http://gavintech.blogspot.com/2014/06/bit-thereum.html)[oracles](http://gavintech.blogspot.com/2014/06/bit-thereum.html)のアイディアについて
 
-# Acknowledgements
+* Mike Hearn 
+フィードバックと、ひらめき、初めての [smart contracts](https://en.bitcoin.it/wiki/Contracts) に対しての仕事、
+そしてスマートコントラクトを現実のものとするための絶え間ない努力に対して。
 
-This paper was authored by Evan Schwartz and Stefan Thomas at Ripple Labs in San Francisco. Special thanks to David Schwartz for pointing out the concept of Offline Contracts.
+* Social Minds Inc. ([Reality Keys](https://www.realitykeys.com/)), 
+[ Orisi](https://github.com/orisi/wiki/wiki/Orisi-White-Paper) チームと [Early Temple project]を現実に実装したことについて(http://earlytemple.com/) - solo and multi-signature - oracles.
 
-The contributions from the community are too numerous to list, but we would like to acknowledge a few highly dedicated individuals and teams.
+* [Ethereum](https://www.ethereum.org/) チーム
+スマートコントラクトのプラットフォームを与え、 何千人もの新しい人々にコンセプトを広めたことに対して
 
-* Gavin Andresen, who independently arrived at the idea of [programmable ](http://gavintech.blogspot.com/2014/06/bit-thereum.html)[oracles](http://gavintech.blogspot.com/2014/06/bit-thereum.html).
+* [Google](http://www.google.com/) とその[Native Client](http://www.gonacl.com/) チーム 
+フィードバックと、いつものサポートに対して
 
-* Mike Hearn for his feedback, his inspiration and pioneering work on [smart contracts](https://en.bitcoin.it/wiki/Contracts) and for his relentless drive to make them a reality.
-
-* Social Minds Inc. ([Reality Keys](https://www.realitykeys.com/)), the[ Orisi](https://github.com/orisi/wiki/wiki/Orisi-White-Paper) team and the [Early Temple project](http://earlytemple.com/) for their implementations of real-world - solo and multi-signature - oracles.
-
-* The [Ethereum](https://www.ethereum.org/) team for giving smart contracts a platform and introducing thousands of new people to the concept.
-
-* [Google](http://www.google.com/) and the [Native Client](http://www.gonacl.com/) team for their feedback and continued support.
-
-* James Hazard of [CommonAccord](http://www.commonaccord.org/) for his feedback on the white paper.
+* James Hazard [CommonAccord](http://www.commonaccord.org/) 
+彼のフィードバックと、その白書について
