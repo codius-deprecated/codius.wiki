@@ -206,7 +206,7 @@ VMの技術は1960年代に遡る。それはコードのサンドボックス�
 高価なコントラkとの選択肢としてVMがホストに選ばれるかもしれないからだ。
 
 
-## 2. Operating System Protection Domains
+## 2.  保護されたドメインによるOS
 保護されたドメイン、いいかえると、"rings"は有名なx86のような多くのプロセッサーの構造の上に立てられている。
 保護されたドメインは一般的にOSによって使用され、他のプロセスや、ハードウェアに対してのアクセスから独自のプロセスを孤立させることを可能にしている。完全に保護されたドメインに依存するセキュリティの技術は、プロセスベースの孤立化を含み、FreeBSDや、jailsや、Linux Containers(LXC), [SELinux](http://selinuxproject.org/), [AppArmor](http://wiki.apparmor.net/index.php/Main_Page) など様々なものがある。
 
@@ -351,45 +351,107 @@ Google はGPSと原子時計と作動している、何故ならこれらのデ�
 
 
 ## 追加のAPI
+我々が上記のようにAPIが大半のスマートオラクルによって、利用可能になることを望むとしても、
+包括的な可能性を全て上げたわけではない。スマートオラクルは一連のAPIを定義し、カスタムのAPIの開発を提案し、開発することさえ行うだろう。
+しかしながら、先に述べたように、モジュールはより複雑な機能を装備するための主要な仕組みであるべき一方で、
+APIは建設するためのブロックであると考えられるべきだと、我々は主張する。
 
-Although we expect the aforementioned APIs to be made available by most smart oracles, this is not an exhaustive list of possibilities. Smart oracles can define the sets of APIs they will offer or even develop custom ones.  However, as was previously mentioned, we argue that APIs should be thought of as building blocks while reusable modules should be the main mechanism for harnessing more complex functionality.
+BitcoinやRipple によってこのシステムが触発されたものであったとしても、
+スマートオラクルシステムは特定の分散形のネットワークから独立しており、
+そして上記のようなネットワークとやり取りすること制限すらされないことを
+我々はこの事実を強調しなければならない。
 
-We should highlight the fact that although this system has been inspired by Bitcoin and Ripple, it is independent of any particular distributed network and is not even limited to interacting with these types of networks. 
+# コントラクトのホスティング
 
-# Contract Hosting 
+## 1つの（信頼された）ホストによるモデル
+大半の基礎的なスマートオラクルの実装においては、1つのオラクルだけを含む
+オラクルはコードを適切に実行すると信頼されており、参加者は誠実に
+スマートオラクルが何かのアセットや、契約の支配権と共に消失してしまわないだろうことや、契約当事者との腐敗に手を染めないことを信頼出来なければならない。
 
-## Single (Trusted) Host Model
+現在の多くの会社はコードを他のビジネスや、個人のためには走らせる事を提供している、そしてそのようなものであると想定されている。
+1つの信頼されていrうホストのモデルは、インターネットやソフトウェのホスティングサービス,SaaSのプロバイダーの仕組みとよく似ている。
+我々は多くの使い方において、1つのホストを使うことによるセキュリティが十分であるだろうことを予想し、
+そしてそのような設定がシンプルであることが、より一層魅力的な選択肢となると考えている。
 
-The most basic implementation of smart oracles involves only one oracle. The oracle is trusted to execute code properly, and the participants must have faith that it will not disappear with any assets the contract controls or collude with any of the contracting parties.
+スマートコントラクトが、認められうる方法によって、アウトプットを公開するためには、
+スマートオラクルはそれぞれのコントラクトを、固有の公開鍵と秘密鍵の組とともに提供するだろう。
+そのオラクルは暗号的にそれぞれのスマートコントラクトに対してのトークンに署名を行うことが出来る、
+彼らが公開鍵と秘密鍵の組みを創りだしたことを公に主張する
+そのスマートオラクルはとよく知られているものか、もしくは簡単にアクセス可能な公開鍵をもち、　
+そのため、契約当事者はお互いの署名を確かめることが出来る。
 
-Many companies today offer to run code for other businesses and individuals, and are trusted to do so. The single trusted host model is similar to internet hosting services and software as a service (SaaS) providers. We anticipate that for many use cases the security of using a single host will be sufficient, and the simplicity of such a setup will make it an attractive option.
+1つのホストのモデルでは、共有され、与えられる秘密の値によって、契約は共有される。
+例えば、中央集権的なウェブサービスでいうところのに対してのAPIの鍵などだ。
+このようにして、暗号的な署名を使う代わりに、APIの鍵をを使って
+契約の結果もしくは、ある種のトランザクションを開始したことを知らせる事が出来る。
 
-In order for smart contracts to publish their outcomes in a verifiable way, smart oracles will likely supply each contract with a unique public/private key. The oracles can cryptographically sign a token for each smart contract to publicly assert that they generated that public/private key pair specifically for the instance of that particular contract running on their system. The smart oracles would have well-known or easily accessible public keys so that contracting parties could verify these signatures. In the single host model, contracts could also be given shared private values, such as the API keys for other centralized web services. A contract could thus report its results or initiate some kind of transaction using the API key instead of using a cryptographic signature.
+## 複数の（信頼出来ない）ホストのモデル
 
-## Multiple (Untrusted) Host Model
+喩え1つのホストのモデルが数多くの使い方やシナリオに十分であると考えられるかもしれないが、
+高額、もしくは信用度の低いシナリオである場合には、多数のホストのモデルに依ってスマートコントラクトのシステムは提供されるのが一番良いだろう。
+このモデルでは契約コードは幾つかの独立したスマートオラクルに分散される。例えば10個である。
 
-Although the single host model may be deemed adequate for a large number of use cases, scenarios that involve high value or low trust will be served best by the multiple host model. In this model the contract code is distributed to some number of independent smart oracles, for example 10. A threshold is set such that some number of those oracles must agree on the results in order for the contract outcomes to be realized. For example, one could use a 7-of-10 scheme that allows for up to three oracles to behave maliciously, be offline, or even be hacked without affecting the execution of the contract. This would be more complicated and costly to setup than the single host model, but it would provide better security guarantees because there would be no single point of potential failure. In practice, the multiple host model would likely be implemented using cryptographic multi-signatures or threshold signatures, both described below. 
+そして契約の結果が実現するために、多数のオラクルがその結果に合意しなければならず、幾つの合意が必要かがしきい値として設定される。
+これは1つのホストだけのモデルよりも設定に費用が掛かるが、
+潜在的な単一障害点が無くなるために、より良いセキュリティを保障することが出来るだろう。
 
-### Multi-Signatures
+実用的には、多数のホストのモデルでは、
+下記に詳細を記す、複数の署名（マルチシグ）もしくはしきい値をもつ署名を使うことに依って、実装されることになるだろう。
 
-Multi-signature schemes involve multiple predetermined entities signing a single bit of information such that the result is only considered valid if a specific number of the original entities’ signatures are present. Smart contracts that are set up to use multi-signatures would be run on independent smart oracles, and each instance would be given a unique public/private key pair. Similar to the single host model, each smart oracle would publicly attest to the fact that the key pair is unique to the specific contract running on its system. The contract instances would each send their signatures to some central entity or publish them somewhere publicly. 
+### 複数の署名（マルチシグ）
+マルチシグの仕組みは、多数の予め決められたエンティティが1つの情報に対して署名を行うことで、
+特定の数の固有のエンティティの署名が存在しているのであれば、結果は有効であると考えられる。
+そして、それぞれのインスタンスは固有の公開鍵と秘密鍵の組みを与えられ、
+1つのホストのモデルと似ていて、それぞれのスマートオラクルは公開的にキーペアが、
+システムの中で走ってるコントラクトに対して固有であることを公衆に対して証言するだろう。
+コントラクトのインスタンスは互いに署名を中央のエンティティに送るか、もしくはどこかに公に公開する。
 
-Currently, Bitcoin scripts enable multi-signature controlled accounts and Ripple multi-signature support is under development. A contract Bitcoin or Ripple account could be set up to be jointly controlled by the key pairs of the contract instances running on a number of smart oracles so that the contract would have exclusive control over those assets. The downside of multi-signatures is that verifying signatures is a relatively costly operation for the Bitcoin and Ripple transaction validators, so adding more signatures for a single transaction will lead to higher transaction fees. Nevertheless, the advantage of this model is that all of the contracts can produce their results independent of one another, and the signatures can be trivially collected by another entity, such as the contracting party that ultimately "wins" control of the funds.
+現在はビットコインのスクリプトはアカウントの管理下にあるマルチシグを可能としており、
+Rippleでは、現在マルチシグを対応中である。
+BitcoinかRippleのアカウントが幾つかのスマートオラクルの上で走っているコントラクトの鍵のペアによって
+コントロールされるようにせて値されることが出来るのであれば、共に存在するって
+コントラクトは排他的なコントラクトを他のアセットに対して持つことになるだろう。
 
-Unfortunately, the more hosts are participating in the scheme, the more signatures have to be submitted. This matters especially for distributed consensus networks, where every validator has to verify every signature. Because of this, most consensus networks impose limits on the number of signatures or the number of signers. For example, at the time of writing, Bitcoin [allows up to 15 signers](http://bitcoin.stackexchange.com/questions/23893/what-are-the-limits-of-m-and-n-in-m-of-n-multisig-addresses) in standard transactions.
+現在のところビットコインのスクリプトはアカウントの管理下にある複数の署名を可能としていて、
+Ripple のまるち
 
-To address this issue, threshold signatures schemes are an attractive option as they result in a single valid signature, no matter how many parties have participated in the signing. We’ll discuss them in the next section.
+マルチシグの欠点は、署名が有効であることを証明するのは、
+ビットコインと、Rippleのトランザクションの証明者にとって比較的に費用がかかるオペレーションであることだ。
+それゆえ、一層の署名を1つのトランザクションに加える事は、
+高価なトランザクションの費用を必要とすることとなるだろう。
+それにもかかわらず存在するこのモデルの利点は、全てのコントラクトが互いの結果と関係が無い結果をアウトプット出来,
+例えば契約の資本について絶対的な支配権を持っている契約当事者のような、他のエンティティによって
+自明に集めることが出来ることだ。
 
-### Threshold Signatures
+不幸なことに、このスキームに参加する大半のホストは、
+一層の署名が送られなければならない。
+この問題はとりわけ、全ての証明者が全ての署名を承認しなければならない分散形のコンセンサスネットワークに対して生じる。
+このため、大半のコンセンサスネットワークは、署名の数と、署名者の数に上限を設けている。
+例えば、これを書いている間、ビットコインでは、[15人の署名者迄の許可](http://bitcoin.stackexchange.com/questions/23893/what-are-the-limits-of-m-and-n-in-m-of-n-multisig-addresses)を通常のトランザクションに設けている。
+この問題をいえば、しきい値をもつ署名のスキームは、魅力的な選択肢となる。
+何故ならば、どれだけ多くの当事者が署名に参加したとしても、これらの結果はただひとつの有効な署名となるためだ。
+次のセクションにてしきい値をもつ署名のスキームについて議論する。
 
-Threshold signatures are signatures computed by mathematically combining multiple distinct signatures. Different threshold signature schemes allow for different levels of customizability for the precise threshold used, but some support arbitrary thresholds. It is important to note that the joint private key is never recreated but rather the independent pieces of the signature are computed separately and then merged into a single signature for a specific piece of data.
+### しきい値を持つ署名Threshold Signatures
 
-#### For (EC)DSA Signatures
+しきい値をもつ署名は数学的に多数の異なる署名を組み合わせて計算される署名である。
+ことなるしきい値署名のスキームは、使われている正確なしきい値に対して異なるレベルのカスタム性を許容している。
+だが恣意的なしきい値も支持してしまう。
+秘密鍵を組み合わせることは決して再生性することではなく、
+むしろ署名を独立した断片として、別々に計算して導き出し、断片を統合して1つのデータのかけらに対する1つの署名へとする
 
-The Threshold Elliptic Curve Digital Signature Algorithm is a method described by [Ibrahim, M.H. et al (2003)](http://ieeexplore.ieee.org/xpl/login.jsp?tp=&arnumber=1562272&url=http%3A%2F%2Fieeexplore.ieee.org%2Fxpls%2Fabs_all.jsp%3Farnumber%3D1562272) and [Goldfeder, et al (2014)](http://www.cs.princeton.edu/~stevenag/bitcoin_threshold_signatures.pdf) to jointly generate an ECDSA signature, the type used by Bitcoin and Ripple amongst others. The algorithm is designed so that none of the parties learns anything about the secret values of the others. The signature produced is indistinguishable from a normal ECDSA signature so it would work immediately with Bitcoin, Ripple, and other systems without any modifications. The downside is that at present the best version of the algorithm requires that the total number of parties, n, be at least 2t+1, where t is the security threshold. This would make arbitrary threshold schemes impossible. Furthermore, this algorithm uses multi-party computation, which means that the contract instances must know about and communicate with one another to generate the signature.
+#### 楕円曲線暗号について
+楕円曲線暗号のアルゴリズムのしきい値は、 [Ibrahim, M.H. et al (2003)](http://ieeexplore.ieee.org/xpl/login.jsp?tp=&arnumber=1562272&url=http%3A%2F%2Fieeexplore.ieee.org%2Fxpls%2Fabs_all.jsp%3Farnumber%3D1562272) と [Goldfeder, et al (2014)](http://www.cs.princeton.edu/~stevenag/bitcoin_threshold_signatures.pdf) によって示された方法である。
+他の間にあるBitcoinとRippleが使われているタイプである。
+そのアルゴリズムによって、どの当事者も互いの秘密の値を知ることは出来ない。
+(A+B) G = AG + BG
+署名は不可分なものとして通常の楕円曲線暗号の署名から生成され、
+BitcoinやRippleと共にすぐに動くようになる。このことは恣意的なしきい値のスキームは不可能にしている。
+更に言えばこのアルゴリズムによって、多数の当事者の計算をもちい、
+署名を生成するためにはコントラクトのインスタンス同士が互いに通信し、お互いを知らなければならないことを示している。
 
-#### For (EC)Schnorr Signatures
-
+#### (EC)Schnorr 署名について
+Sc
 The Schnorr signature algorithm is an example of a scheme that allows for the composition of multiple independently generated signatures into one. Each signing entity, a contract instance running on one of the smart oracles, would be able to produce and publish their signature. Another entity could verify each of the shares of the signature and, if there are a sufficient number, compose them. [OpenSSH](http://www.openssh.com/txt/release-6.5) recently added support for a particular type of Schnorr signature called [Ed25519](http://ed25519.cr.yp.to/), and [Ripple](https://ripple.com/dev-blog/curves-with-a-twist/) is currently considering adding support for this signature algorithm. Unfortunately, Bitcoin does not support Ed25519 so this particular threshold scheme would not currently be compatible with it. Nevertheless, Ed25519 represents an efficient algorithm for composable, flexible threshold signatures so we believe it may be a good scheme to be used in concert with the multiple host smart oracle model.
 
 ## Billing
